@@ -1,0 +1,17 @@
+name: Verify workbench
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tests/test_core.cjs
+      - run: node tests/test_ui.cjs
+      - run: node scripts/build_preview.cjs --check

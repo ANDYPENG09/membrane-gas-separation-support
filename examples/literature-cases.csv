@@ -1,0 +1,3 @@
+case_id,gas_a,gas_b,method,mode,basis,driving_model,flow_basis,feed_bar,retentate_bar,permeate_bar,temp_C,area_cm2,feed_sccm,sweep_sccm,permeate_sccm,feed_a_pct,feed_b_pct,retentate_a_pct,retentate_b_pct,permeate_a_pct,permeate_b_pct,feed_water_kpa,retentate_water_kpa,permeate_water_kpa,outlet_water_pct,gc,steady,leak,sweep_clean,example_source
+Literature-10.3390/membranes10110309-Fig7-PRISM,CO2,N2,CP-4900,no_sweep,dry,unknown,dry,,,,19.85,,18678.333333,,7996.292807,70,30,,,95,5,,,,,unknown,unknown,unknown,unknown,literature
+Literature-10.3390/membranes10110309-Fig8-UMS,CO2,N2,CP-4900,no_sweep,dry,unknown,dry,,,,21.85,,18678.333333,,2678.616971,70,30,,,98.6,1.4,,,,,unknown,unknown,unknown,unknown,literature

@@ -21,4 +21,54 @@ let dr=C.calculate(dry);assert.equal(dr.ok,true);near(dr.dp_a,35000);near(dr.dp_
 assert.equal(C.compare(humid,{...humid,case_id:'other',permeate_a_pct:'3',permeate_b_pct:'5'}).ok,true);assert.equal(C.compare(humid,{...humid,case_id:'other',sweep_sccm:'30'}).ok,false);assert.ok(C.compare(humid,{...humid,case_id:'other',sweep_sccm:'30'}).different.includes('sweep_sccm'));assert.equal(C.compare(humid,humid).reason,'selection');assert.equal(C.compare({...humid,origin:'synthetic'},{...humid,case_id:'external',origin:'imported'}).reason,'origin');assert.equal(C.compare(humid,{...humid,case_id:'unicode',gas_a:'CO₂',gas_b:'N₂'}).ok,true);assert.ok(C.calculate({...humid,gas_a:'CO₂',gas_b:'CO2'}).errors.includes('gases'));
 const fixture=fs.readFileSync('examples/synthetic-cases.csv','utf8');let input=C.importCSV(fixture);assert.equal(input.length,2);assert.equal(C.calculate(input[0]).ok,true);assert.equal(C.compare(input[0],input[1]).ok,true);
 assert.throws(()=>C.importCSV('case_id\nx'),/Missing columns/);assert.throws(()=>C.importCSV(C.fields.join(',')+'\n"unclosed'),/Unclosed/);assert.throws(()=>C.importCSV(fixture+fixture.split('\n')[1]),/unique/);
-console.log('Core tests passed: humid sweep, water correction, absolute/partial pressure, mixed-gas ratios, dry mode, CSV and checks.');
+
+// Contradictory setup must never unlock stage cut or a reference comparison.
+for(const [change,code] of [
+  [{mode:'no_sweep'},'unexpected_sweep'],
+  [{basis:'dry'},'unexpected_water'],
+  [{retentate_bar:'1.66'},'pressure_drop'],
+  [{permeate_sccm:'175',permeate_a_pct:'1',permeate_b_pct:'1'},'sweep_balance'],
+]){
+  const bad={...humid,...change,case_id:code};
+  assert.ok(C.calculate(bad).errors.includes(code));
+  assert.equal(C.compare(humid,bad).reason,'invalid');
+  assert.equal(C.pressureSensitivity(bad,0),null);
+}
+assert.ok(C.calculate({...dry,sweep_sccm:'0',feed_water_kpa:'0'}).ok);
+assert.ok(C.calculate({...humid,sweep_sccm:'0'}).errors.includes('positive'));
+assert.ok(C.calculate({...humid,retentate_bar:humid.feed_bar}).ok);
+assert.ok(C.calculate({...humid,permeate_sccm:'175',flow_basis:'wet',outlet_water_pct:'80'}).ok);
+const series=C.pressureSeries(humid);
+for(const offset of [-10,0,10]){
+  // Shift both high-side pressures by the same amount, keeping water pressure fixed.
+  const expected=r.dp_a+1.65e5*offset/100*(0.12+0.11039)/2;
+  near(series(offset).dp_a,expected);
+  near(series(offset).flow_sccm,1.54*expected/r.dp_a);
+}
+
+// Old headers remain importable. An explicit example marker survives CSV import.
+const legacy=fixture.trim().split('\n').map(s=>s.slice(0,s.lastIndexOf(','))).join('\n');
+const [external]=C.importCSV(legacy);
+assert.equal(external.origin,'imported');
+assert.equal(input[0].origin,'synthetic');
+assert.equal(C.compare(input[1],external).reason,'origin');
+assert.equal(C.compare(input[1],{...external,origin:'manual'}).reason,'origin');
+assert.ok(C.compare(external,{...external,case_id:'manual',origin:'manual'}).ok);
+assert.throws(()=>C.importCSV(fixture.replace(',synthetic\n',',mistyped\n')),/example_source/);
+
+// Janusz-Cygan et al. §3.2, Figs. 7–8. Recheck the flow conversion and
+// recovered CO2, keeping the unavailable pressures, area and QC on hold.
+const published=C.importCSV(fs.readFileSync('examples/literature-cases.csv','utf8'));
+assert.equal(published.length,2);
+published.forEach((x,i)=>{
+  assert.equal(x.origin,'literature');
+  near(+x.feed_sccm*60/22414,50);
+  near(+x.permeate_sccm*x.permeate_a_pct/(+x.feed_sccm*x.feed_a_pct)*100,[58.1,20.2][i]);
+  near(+x.permeate_a_pct + +x.permeate_b_pct,100);
+  for(const code of ['missing_feed_bar','missing_permeate_bar','missing_area_cm2','check_gc','check_leak','check_steady']){
+    assert.ok(C.calculate(x).errors.includes(code));
+  }
+  assert.equal(C.compare(x,external).reason,'origin');
+  assert.equal(C.compare(x,input[0]).reason,'origin');
+});
+console.log('Core tests passed: flow and pressure validation, sensitivities, comparisons, CSV provenance and literature checks.');
