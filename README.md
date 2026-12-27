@@ -2,7 +2,7 @@
 
 A bilingual, offline application-support prototype for reviewing mixed-gas membrane tests: test context, calibrated GC compositions, permeance, separation factors, evidence and next steps. The example scenario is **synthetic** and is not experimental data or a performance claim.
 
-**[Open the workbench](https://andypeng09.github.io/PEMFC-Electrocatalyst-Activity-Analyzer/membrane-gas-support/)** · [中文说明](#中文说明)
+**[Get the offline workbench](index.html)** · [中文说明](#中文说明)
 
 ![Synthetic membrane separation visual overview](assets/visual-overview.svg)
 
@@ -20,7 +20,7 @@ A bilingual, offline application-support prototype for reviewing mixed-gas membr
 
 ## Use
 
-1. Open `index.html` in a modern browser, or use the workbench link above. The example opens with two **synthetic humid sweep-gas runs**.
+1. On the [index.html file page](index.html), choose **Download raw file** and open the saved HTML in a browser. The example opens with two **synthetic humid sweep-gas runs**.
 2. Choose **New run** or import a CSV matching [`examples/synthetic-cases.csv`](examples/synthetic-cases.csv). Duplicate IDs are rejected. Only standard-volume flows at **0 °C and 1 atm** are accepted; `sccm` means cm³(STP)/min under that explicit standard. The feed and sweep inputs are dry standard flows. The outlet flow may be dry or wet according to the selected basis.
 3. Enter absolute pressures in bar, effective area in cm², temperature in °C, calibrated compositions in dry mole/volume percent, and water partial pressures in kPa for humid conditions. Select inlet-only or arithmetic mean of feed and retentate partial pressures; the latter requires both retentate pressure and dry composition.
 4. The optional RH helper estimates local water pressure from a measured relative humidity and temperature, using NIST Antoine fits in the range 0–69.85 °C. It does not fill any side automatically: use the measurement from the relevant location. For wet outlet flow, provide the water mole percentage **at the flow meter**, which can differ from the water partial pressure at the membrane. Water partial pressures should be measured or independently determined from the actual gas condition, not guessed from the dry gas composition. Flow and GC samples must be representative of the same outlet stream.
@@ -71,6 +71,8 @@ node scripts/build_preview.cjs --check
 The checks use Node.js 24 built-ins and run from the repository root. Core tests cover independent hand-calculated humid-sweep values, wet-to-dry outlet conversion, inlet and feed/retentate models, dry no-sweep stage cut, non-positive partial pressure, missing moisture, gas balances, CSV, comparator gating and sensitivity-model consistency. UI-flow tests use a lightweight mocked DOM. The preview check verifies that the README image matches the workbench’s synthetic example; regenerate it using `node scripts/build_preview.cjs` after relevant visual changes. Browser rendering and interactive controls should also be checked after changes.
 
 ## 中文说明
+
+在 [index.html 文件页](index.html)点击 **Download raw file**，用浏览器打开保存的 HTML，即可离线查看两组模拟湿气吹扫实验。
 
 这是面向膜与混合气分离应用的离线中英文工具。可录入干气或湿气、有吹扫或无吹扫测试的压力、流量、GC 组成和测量状态；在输入条件完整时计算表观组分气体渗透通量系数（GPU）、透过率比和组成分离因子。湿气需填写膜处水蒸气分压；吹扫气须确认不含目标组分。出口总流量和 GC 组成需对应同一气流。
 
